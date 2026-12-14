@@ -45,16 +45,17 @@ CONFIGS = [
 
 
 def normalize(spec_db):
-    # dB (max ~0 for audio in [-1, 1]) -> [-1, 1], matching the generator's Tanh
+    # matching the generator's Tanh
     return torch.clamp((spec_db + TOP_DB) / TOP_DB, 0.0, 1.0) * 2 - 1
 
 
 def denormalize(x):
+    # denormalizing -1 to 1 values to convert to audio
     return (x + 1) / 2 * TOP_DB - TOP_DB
 
 
 def audio_to_spectrogram(audio_bytes):
-    # Decode the raw file bytes -> mono float32 tensor [1, samples] at SAMPLE_RATE
+    # Decode the raw file bytes
     data, sr = sf.read(io.BytesIO(audio_bytes), dtype="float32", always_2d=True)
     waveform = torch.from_numpy(data.T).mean(dim=0, keepdim=True)
     if sr != SAMPLE_RATE:
@@ -70,7 +71,6 @@ def audio_to_spectrogram(audio_bytes):
         pad_len = target_len - waveform.shape[-1]
         waveform = torch.nn.functional.pad(waveform, (0, pad_len), mode="constant", value=0.0)
 
-    # Apply MelSpectrogram + AmplitudeToDB -> shape: [1, n_mels, time_frames]
     return normalize(mel_pipeline(waveform))
 
 
@@ -79,17 +79,14 @@ def collate_spectrograms(examples):
 
 
 def build_spectrogram_cache():
-    # Stream each config (nothing is written to the HF cache) and compute spectrograms once
+    # Stream each config and compute spectrograms once
     chunks = []
     for config in CONFIGS:
         ds = load_dataset("ylacombe/english_dialects", config, split="train", streaming=True)
-        # decode=False: we decode with soundfile ourselves (avoids the torchcodec dependency)
         ds = ds.cast_column("audio", Audio(decode=False))
         loader = DataLoader(ds, batch_size=64, collate_fn=collate_spectrograms,
-                            num_workers=min(args.num_workers, ds.num_shards))
-        n_before = sum(len(c) for c in chunks)
+                        num_workers=min(args.num_workers, ds.num_shards))
         chunks.extend(loader)
-        print(f"  {config}: {sum(len(c) for c in chunks) - n_before} clips", flush=True)
     return torch.cat(chunks)
 
 
@@ -105,7 +102,7 @@ else:
     print(f"Saved spectrogram cache {spec_cache}", flush=True)
 print(f"Dataset size: {len(spectrograms)} clips, shape {tuple(spectrograms.shape[1:])}", flush=True)
 
-# Keep the whole (float16) dataset on the GPU; batches are random index slices
+# Keep the whole dataset on the GPU, batches are random index slices
 spectrograms = spectrograms.to(device)
 num_batches = len(spectrograms) // args.batch_size
 
@@ -169,7 +166,7 @@ def generator_train_step(fake_data):
     g_optimizer.step()
     return error
 
-# Inverse transforms, built once (run on CPU)
+# Build inverse transforms once
 inverse_mel = T.InverseMelScale(n_stft=N_FFT // 2 + 1, n_mels=N_MELS, sample_rate=SAMPLE_RATE)
 griffin_lim = T.GriffinLim(n_fft=N_FFT, hop_length=512, power=2.0)  # MelSpectrogram default power=2
 
@@ -179,7 +176,7 @@ def plot_samples(epoch):
         sample_specs = generator(noise(10)).cpu()
     generator.train()
     for i, spec in enumerate(sample_specs):
-        power_spec = AF.DB_to_amplitude(denormalize(spec), ref=1.0, power=1.0)  # AmplitudeToDB used 10*log10 (power)
+        power_spec = AF.DB_to_amplitude(denormalize(spec), ref=1.0, power=1.0) 
         linear_spec = inverse_mel(power_spec)
         waveform_output = griffin_lim(linear_spec)
         sf.write(os.path.join(sample_dir, f"{epoch}_{i}_output.wav"), waveform_output.squeeze(0).numpy(), SAMPLE_RATE)
