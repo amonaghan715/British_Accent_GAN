@@ -13,7 +13,7 @@ from datasets import Audio, load_dataset
 from torch.utils.data import DataLoader
 
 parser = argparse.ArgumentParser()
-parser.add_argument("--epochs", type=int, default=100)
+parser.add_argument("--epochs", type=int, default=200)
 parser.add_argument("--batch-size", type=int, default=8)
 parser.add_argument("--sample-every", type=int, default=5)
 parser.add_argument("--out-dir", default=".")
@@ -184,7 +184,7 @@ griffin_lim = T.GriffinLim(n_fft=N_FFT, hop_length=512, power=2.0)  # MelSpectro
 def plot_samples(epoch):
     generator.eval()
     with torch.no_grad():
-        sample_specs = generator(noise(10)).cpu()
+        sample_specs = generator(noise(5)).cpu()
     generator.train()
     for i, spec in enumerate(sample_specs):
         power_spec = AF.DB_to_amplitude(denormalize(spec), ref=1.0, power=1.0) 
