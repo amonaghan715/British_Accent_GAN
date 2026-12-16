@@ -90,24 +90,6 @@ def build_spectrogram_cache():
 
 spectrograms = build_spectrogram_cache()
 
-# waveform, sr = torchaudio.load("american.wav")
-# if sr != SAMPLE_RATE:
-#     waveform = AF.resample(waveform, sr, SAMPLE_RATE)
-
-# # Trim or pad waveform to 10 seconds
-# target_len = SAMPLE_RATE * 10
-
-# if waveform.shape[-1] > target_len:
-#     waveform = waveform[..., :target_len]
-
-# elif waveform.shape[-1] < target_len:
-#     pad_len = target_len - waveform.shape[-1]
-#     waveform = torch.nn.functional.pad(waveform, (0, pad_len), mode="constant", value=0.0)
-
-# spec_db = mel_pipeline(waveform)
-
-# spec_norm = normalize(spec_db - spec_db.amax().clamp_min(-20.0))
-
 
 result = critic(spectrograms.to(device)).mean()
 
