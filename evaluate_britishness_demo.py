@@ -69,7 +69,7 @@ for file in directory.iterdir():
 
     spec_norm = normalize(spec_db - spec_db.amax().clamp_min(-20.0))
 
-    save_image(spec_norm, f"demo_samples/{file.name[:-4]}_spec.png")
+    save_image(spec_norm, f"demo_specs/{file.name[:-4]}_spec.png")
 
     #compute realness score for demo audio
     result = critic(spec_norm.unsqueeze(0).to(device)).detach().numpy()

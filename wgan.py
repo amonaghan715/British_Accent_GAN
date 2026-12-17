@@ -162,7 +162,8 @@ def gradient_penalty(real_data, fake_data):
     """Penalize deviations from a unit input gradient norm."""
 
     alpha = torch.rand(real_data.size(0), 1, 1, 1, device=device)
-    interpolated = (alpha * real_data + (1 - alpha) * fake_data.detach()).requires_grad_(True)
+    interpolated = (alpha * real_data + (1 - alpha) * 
+                    fake_data.detach()).requires_grad_(True)
     
     #generate realness scores for data
     scores = critic(interpolated)
