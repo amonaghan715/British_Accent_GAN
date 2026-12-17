@@ -11,6 +11,8 @@ The repo is organized as follows:
 - generated_samples contains wgan outputs
 - real_samples contains processed real data
 - demo_samples contains samples to be used to compute realness
+- demo_specs contains the spectrograms outputted by the demos
+- gan_samples contains generated dcgan outputs
 
 Slides describing the project can be found here:
 https://docs.google.com/presentation/d/1eoeWXx3gvZWDktkzBOAYwlzUyv_X8_cF_bt0hSr0QIM/edit?usp=sharing
