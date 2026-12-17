@@ -17,7 +17,7 @@ TOP_DB = 80.0
 device = torch.device('cuda' if torch.cuda.is_available() else 'mps' if torch.backends.mps.is_available() else 'cpu') 
 print(f"Using device: {device}", flush=True)
 
-sample_dir = "generated_samples"
+sample_dir = "gan_samples"
 
 #building model skeleton
 generator = nn.Sequential(
@@ -35,7 +35,7 @@ generator = nn.Sequential(
         nn.Tanh()).to(device)
 
 #loading pre-trained weights
-state_dict = torch.load("wgan_generator.pt", weights_only=True, map_location='cpu')
+state_dict = torch.load("gan_generator.pt", weights_only=True, map_location='cpu')
 generator.load_state_dict(state_dict)
 generator.eval()
 
@@ -64,7 +64,7 @@ def plot_samples():
 
     #save specs, convert to audio and save
     for i, spec in enumerate(sample_specs):
-        save_image(spec, f"generated_samples/{i}_spec.png")
+        save_image(spec, f"gan_samples/{i}_spec.png")
         power_spec = AF.DB_to_amplitude(denormalize(spec), ref=1.0, power=1.0) 
         linear_spec = inverse_mel(power_spec)
         waveform_output = griffin_lim(linear_spec)

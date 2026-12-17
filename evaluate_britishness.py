@@ -18,7 +18,7 @@ TOP_DB = 80.0
 
 #Dataset split to be downloaded
 CONFIGS = [
-    "irish_male"
+    "welsh_male"
 ]
 
 device = torch.device('cpu') 
